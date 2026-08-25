@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>วันนี้กินอะไรดี? 🍱</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, sans-serif;
+    background:
+        radial-gradient(circle at top, #fff5df 0%, #fff 45%, #fff7f0 100%);
+    color: #333;
+}
+
+header {
+    text-align: center;
+    padding: 35px 20px 15px;
+}
+
+.logo {
+    font-size: 48px;
+}
+
+h1 {
+    margin: 5px 0;
+    font-size: 34px;
+    color: #e85d04;
+}
+
+.subtitle {
+    color: #777;
+    font-size: 16px;
+}
+
+/* Main */
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 15px;
+}
+
+.game-area {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 35px;
+    align-items: center;
+}
+
+/* Wheel */
+.wheel-box {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#wheel {
+    width: min(450px, 90vw);
+    height: min(450px, 90vw);
+    border-radius: 50%;
+    border: 12px solid white;
+    box-shadow:
+        0 10px 30px rgba(0,0,0,.15),
+        0 0 0 5px #ffb703;
+    transition: transform 5s cubic-bezier(.15,.75,.15,1);
+}
+
+.pointer {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 22px solid transparent;
+    border-right: 22px solid transparent;
+    border-top: 45px solid #d62828;
+    z-index: 5;
+    filter: drop-shadow(0 4px 3px rgba(0,0,0,.25));
+}
+
+.center-circle {
+    position: absolute;
+    width: 85px;
+    height: 85px;
+    background: white;
+    border: 8px solid #ffb703;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    color: #e85d04;
+    box-shadow: 0 4px 10px rgba(0,0,0,.2);
+}
+
+/* Result */
+.result-card {
+    background: white;
+    border-radius: 25px;
+    padding: 30px;
+    box-shadow: 0 12px 35px rgba(0,0,0,.10);
+    text-align: center;
+}
+
+.result-card h2 {
+    color: #e85d04;
+}
+
+.result {
+    min-height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    font-weight: bold;
+    color: #d62828;
+    padding: 20px;
+}
+
+.category {
+    color: #888;
+    margin-bottom: 20px;
+}
+
+.spin-btn {
+    width: 100%;
+    border: none;
+    background: linear-gradient(135deg, #ff7b00, #f72585);
+    color: white;
+    font-size: 23px;
+    font-weight: bold;
+    padding: 18px;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(247,37,133,.25);
+    transition: .2s;
+}
+
+.spin-btn:hover {
+    transform: translateY(-3px);
+}
+
+.spin-btn:active {
+    transform: scale(.97);
+}
+
+.spin-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.options {
+    margin-top: 18px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+.option-btn {
+    border: 1px solid #ddd;
+    background: #fff;
+    padding: 10px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+.option-btn.active {
+    background: #ffb703;
+    color: white;
+    border-color: #ffb703;
+}
+
+/* Menu section */
+.menu-section {
+    margin-top: 45px;
+}
+
+.menu-section h2 {
+    text-align: center;
+    color: #e85d04;
+}
+
+.search {
+    width: 100%;
+    padding: 15px 20px;
+    border-radius: 30px;
+    border: 2px solid #eee;
+    font-size: 16px;
+    outline: none;
+    margin-bottom: 20px;
+}
+
+.search:focus {
+    border-color: #ffb703;
+}
+
+.categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.cat-btn {
+    padding: 9px 15px;
+    border: none;
+    border-radius: 20px;
+    background: #f3f3f3;
+    cursor: pointer;
+}
+
+.cat-btn.active {
+    background: #e85d04;
+    color: white;
+}
+
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+.menu-item {
+    background: white;
+    border-radius: 15px;
+    padding: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,.06);
+    cursor: pointer;
+    transition: .2s;
+}
+
+.menu-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,.1);
+}
+
+.menu-icon {
+    font-size: 28px;
+}
+
+.menu-name {
+    font-weight: bold;
+    margin-top: 5px;
+}
+
+.menu-category {
+    font-size: 12px;
+    color: #999;
+    margin-top: 5px;
+}
+
+footer {
+    text-align: center;
+    padding: 40px 20px;
+    color: #999;
+}
+
+/* Mobile */
+@media(max-width: 800px) {
+
+    .game-area {
+        grid-template-columns: 1fr;
+    }
+
+    h1 {
+        font-size: 28px;
+    }
+
+    .menu-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+@media(max-width: 450px) {
+
+    .menu-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .menu-item {
+        padding: 12px;
+    }
+
+    .result {
+        font-size: 23px;
+    }
+
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">🍱🎡</div>
+    <h1>วันนี้กินอะไรดี?</h1>
+    <div class="subtitle">
+        เบื่อคิดเมนูเอง? ให้เราเป็นคนเลือกให้!
+    </div>
+</header>
+
+<div class="container">
+
+    <section class="game-area">
+
+        <!-- Wheel -->
+        <div class="wheel-box">
+
+            <div class="pointer"></div>
+
+            <canvas id="wheel" width="500" height="500"></canvas>
+
+            <div class="center-circle">
+                จุ่ม!
+            </div>
+
+        </div>
+
+        <!-- Result -->
+        <div class="result-card">
+
+            <h2>🍳 เมนูของคุณคือ...</h2>
+
+            <div id="result" class="result">
+                กดปุ่มเพื่อสุ่มเมนู
+            </div>
+
+            <div id="category" class="category">
+                วันนี้จะได้กินอะไรนะ?
+            </div>
+
+            <button id="spinBtn" class="spin-btn">
+                🎡 จุ่มวงล้อ!
+            </button>
+
+            <div class="options">
+
+                <button class="option-btn active" data-egg="none">
+                    ไม่เพิ่มไข่
+                </button>
+
+                <button class="option-btn" data-egg="ดาว">
+                    🍳 + ไข่ดาว
+                </button>
+
+                <button class="option-btn" data-egg="เจียว">
+                    🥚 + ไข่เจียว
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Menu list -->
+
+    <section class="menu-section">
+
+        <h2>🍽️ เมนูทั้งหมด</h2>
+
+        <input
+            type="text"
+            id="search"
+            class="search"
+            placeholder="🔍 ค้นหาเมนู เช่น กะเพรา, กุ้ง, หมูกรอบ..."
+        >
+
+        <div class="categories" id="categories"></div>
+
+        <div class="menu-grid" id="menuGrid"></div>
+
+    </section>
+
+</div>
+
+<footer>
+    🍱 วันนี้กินอะไรดี? | สุ่มเมนูอาหารตามสั่ง
+</footer>
+
+
+<script>
+
+/* =========================================================
+   MENU DATABASE
+========================================================= */
+
+const menus = [
+
+/* กะเพรา */
+["ข้าวกะเพราหมูสับ","กะเพรา"],
+["ข้าวกะเพราหมูชิ้น","กะเพรา"],
+["ข้าวกะเพราไก่","กะเพรา"],
+["ข้าวกะเพราไก่กรอบ","กะเพรา"],
+["ข้าวกะเพราหมูกรอบ","กะเพรา"],
+["ข้าวกะเพราเนื้อ","กะเพรา"],
+["ข้าวกะเพราเนื้อสับ","กะเพรา"],
+["ข้าวกะเพรากุ้ง","กะเพรา"],
+["ข้าวกะเพราปลาหมึก","กะเพรา"],
+["ข้าวกะเพราทะเล","กะเพรา"],
+["ข้าวกะเพราปลา","กะเพรา"],
+["ข้าวกะเพราปลาดุก","กะเพรา"],
+["ข้าวกะเพราเครื่องในไก่","กะเพรา"],
+["ข้าวกะเพราไข่เยี่ยวม้า","กะเพรา"],
+["ข้าวกะเพราเต้าหู้หมูสับ","กะเพรา"],
+["ข้าวกะเพราหมูสามชั้น","กะเพรา"],
+
+/* พริกแกง */
+["ข้าวผัดพริกแกงหมู","พริกแกง"],
+["ข้าวผัดพริกแกงไก่","พริกแกง"],
+["ข้าวผัดพริกแกงหมูกรอบ","พริกแกง"],
+["ข้าวผัดพริกแกงกุ้ง","พริกแกง"],
+["ข้าวผัดพริกแกงปลาหมึก","พริกแกง"],
+["ข้าวผัดพริกแกงทะเล","พริกแกง"],
+["ข้าวผัดพริกแกงปลาดุก","พริกแกง"],
+["ข้าวผัดพริกแกงเครื่องใน","พริกแกง"],
+["ข้าวพริกแกงหน่อไม้หมู","พริกแกง"],
+["ข้าวพริกแกงหน่อไม้ไก่","พริกแกง"],
+["ข้าวพริกแกงหน่อไม้กุ้ง","พริกแกง"],
+["ข้าวพริกแกงถั่วหมูกรอบ","พริกแกง"],
+
+/* กระเทียม */
+["ข้าวหมูกระเทียม","กระเทียม"],
+["ข้าวไก่กระเทียม","กระเทียม"],
+["ข้าวกุ้งกระเทียม","กระเทียม"],
+["ข้าวปลาหมึกกระเทียม","กระเทียม"],
+["ข้าวเนื้อกระเทียม","กระเทียม"],
+["ข้าวหมูกรอบกระเทียม","กระเทียม"],
+["ข้าวหมูทอดกระเทียมพริกไทย","กระเทียม"],
+["ข้าวไก่ทอดกระเทียมพริกไทย","กระเทียม"],
+
+/* ข้าวผัด */
+["ข้าวผัดหมู","ข้าวผัด"],
+["ข้าวผัดไก่","ข้าวผัด"],
+["ข้าวผัดกุ้ง","ข้าวผัด"],
+["ข้าวผัดปลาหมึก","ข้าวผัด"],
+["ข้าวผัดทะเล","ข้าวผัด"],
+["ข้าวผัดปู","ข้าวผัด"],
+["ข้าวผัดแหนม","ข้าวผัด"],
+["ข้าวผัดกุนเชียง","ข้าวผัด"],
+["ข้าวผัดไข่","ข้าวผัด"],
+["ข้าวผัดต้มยำ","ข้าวผัด"],
+["ข้าวผัดน้ำพริกลงเรือ","ข้าวผัด"],
+["ข้าวผัดพริกสดหมู","ข้าวผัด"],
+
+/* คะน้า / ผัก */
+["ข้าวคะน้าหมูกรอบ","ผัก"],
+["ข้าวคะน้าหมู","ผัก"],
+["ข้าวคะน้าไก่","ผัก"],
+["ข้าวคะน้ากุ้ง","ผัก"],
+["ข้าวคะน้าปลาหมึก","ผัก"],
+["ข้าวคะน้าปลาเค็ม","ผัก"],
+["ข้าวคะน้าปลากระป๋อง","ผัก"],
+["ข้าวผักบุ้งไฟแดงหมูกรอบ","ผัก"],
+["ข้าวผักบุ้งไฟแดงหมู","ผัก"],
+["ข้าวผักบุ้งไฟแดงไก่","ผัก"],
+["ข้าวผัดผักรวมหมู","ผัก"],
+["ข้าวผัดผักรวมไก่","ผัก"],
+["ข้าวผัดผักรวมกุ้ง","ผัก"],
+["ข้าวแขนงหมูกรอบ","ผัก"],
+["ข้าวแขนงหมู","ผัก"],
+
+/* พริก */
+["ข้าวผัดพริกหยวกหมู","พริก"],
+["ข้าวผัดพริกหยวกไก่","พริก"],
+["ข้าวผัดพริกหยวกกุ้ง","พริก"],
+["ข้าวผัดพริกอ่อนหมู","พริก"],
+["ข้าวผัดพริกอ่อนไก่","พริก"],
+["ข้าวผัดพริกเผาหมู","พริก"],
+["ข้าวผัดพริกเผาไก่","พริก"],
+["ข้าวผัดพริกเผากุ้ง","พริก"],
+["ข้าวผัดพริกเผาปลาหมึก","พริก"],
+["ข้าวผัดพริกเกลือหมู","พริก"],
+["ข้าวผัดพริกเกลือกุ้ง","พริก"],
+["ข้าวผัดพริกเกลือปลาหมึก","พริก"],
+
+/* ผัดอื่นๆ */
+["ข้าวผัดน้ำมันหอยหมู","ผัด"],
+["ข้าวผัดน้ำมันหอยไก่","ผัด"],
+["ข้าวผัดน้ำมันหอยกุ้ง","ผัด"],
+["ข้าวผัดขิงหมู","ผัด"],
+["ข้าวผัดขิงไก่","ผัด"],
+["ข้าวผัดขิงหมูกรอบ","ผัด"],
+["ข้าวผัดเปรี้ยวหวานหมู","ผัด"],
+["ข้าวผัดเปรี้ยวหวานไก่","ผัด"],
+["ข้าวผัดเปรี้ยวหวานกุ้ง","ผัด"],
+["ข้าวผัดฉ่าหมู","ผัด"],
+["ข้าวผัดฉ่าทะเล","ผัด"],
+["ข้าวผัดขี้เมาหมู","ผัด"],
+["ข้าวผัดขี้เมาทะเล","ผัด"],
+["ข้าวผัดไข่เค็มกุ้ง","ผัด"],
+["ข้าวผัดไข่เค็มปลาหมึก","ผัด"],
+
+/* เส้น */
+["ผัดซีอิ๊วหมู","เส้น"],
+["ผัดซีอิ๊วไก่","เส้น"],
+["ผัดซีอิ๊วกุ้ง","เส้น"],
+["ผัดซีอิ๊วทะเล","เส้น"],
+["ราดหน้าหมู","เส้น"],
+["ราดหน้าไก่","เส้น"],
+["ราดหน้ากุ้ง","เส้น"],
+["ราดหน้าทะเล","เส้น"],
+["ราดหน้าหมี่กรอบหมู","เส้น"],
+["ราดหน้าหมี่กรอบทะเล","เส้น"],
+["ผัดไทยกุ้ง","เส้น"],
+["ผัดไทยหมู","เส้น"],
+["ผัดไทยไก่","เส้น"],
+["ผัดไทยทะเล","เส้น"],
+["ผัดมาม่าหมู","เส้น"],
+["ผัดมาม่าไก่","เส้น"],
+["ผัดมาม่าทะเล","เส้น"],
+["มาม่าผัดขี้เมา","เส้น"],
+["มาม่าผัดกะเพรา","เส้น"],
+["ผัดวุ้นเส้นหมู","เส้น"],
+["ผัดวุ้นเส้นกุ้ง","เส้น"],
+["ผัดวุ้นเส้นทะเล","เส้น"],
+["ผัดมักกะโรนีหมู","เส้น"],
+["ผัดมักกะโรนีไก่","เส้น"],
+["ผัดมักกะโรนีกุ้ง","เส้น"],
+
+/* สุกี้ */
+["สุกี้น้ำหมู","สุกี้"],
+["สุกี้น้ำไก่","สุกี้"],
+["สุกี้น้ำกุ้ง","สุกี้"],
+["สุกี้น้ำทะเล","สุกี้"],
+["สุกี้แห้งหมู","สุกี้"],
+["สุกี้แห้งไก่","สุกี้"],
+["สุกี้แห้งกุ้ง","สุกี้"],
+["สุกี้แห้งทะเล","สุกี้"],
+
+/* ไข่ */
+["ข้าวไข่เจียวหมูสับ","ไข่"],
+["ข้าวไข่เจียวกุ้ง","ไข่"],
+["ข้าวไข่เจียวแหนม","ไข่"],
+["ข้าวไข่เจียวปู","ไข่"],
+["ข้าวไข่เจียวชะอม","ไข่"],
+["ข้าวไข่เจียวเห็ด","ไข่"],
+["ข้าวไข่ข้นหมูสับ","ไข่"],
+["ข้าวไข่ข้นกุ้ง","ไข่"],
+["ข้าวไข่ข้นแฮม","ไข่"],
+
+/* ต้ม */
+["ต้มยำกุ้ง","ต้ม"],
+["ต้มยำทะเล","ต้ม"],
+["ต้มยำไก่","ต้ม"],
+["ต้มยำปลาหมึก","ต้ม"],
+["ต้มจืดเต้าหู้หมูสับ","ต้ม"],
+["ต้มจืดไข่น้ำ","ต้ม"],
+["ต้มจืดสาหร่ายหมูสับ","ต้ม"],
+["ต้มแซ่บหมู","ต้ม"],
+["ต้มแซ่บกระดูกอ่อน","ต้ม"],
+["ต้มข่าไก่","ต้ม"],
+
+/* แกง */
+["แกงเขียวหวานไก่","แกง"],
+["แกงเขียวหวานหมู","แกง"],
+["แกงพะแนงหมู","แกง"],
+["แกงพะแนงไก่","แกง"],
+["แกงป่าหมู","แกง"],
+["แกงป่าไก่","แกง"],
+["แกงส้มกุ้ง","แกง"],
+["แกงส้มชะอมกุ้ง","แกง"],
+
+/* เมนูพิเศษ */
+["ข้าวหมูทอดน้ำปลา","พิเศษ"],
+["ข้าวหมูทอดพริกเกลือ","พิเศษ"],
+["ข้าวหมูสามชั้นทอดน้ำปลา","พิเศษ"],
+["ข้าวหมูสามชั้นทอดเกลือ","พิเศษ"],
+["ข้าวปลาทอดกระเทียม","พิเศษ"],
+["ข้าวปลาทอดราดพริก","พิเศษ"],
+["ข้าวปลาทอดน้ำปลา","พิเศษ"],
+["ข้าวปลากะพงทอดน้ำปลา","พิเศษ"],
+["ข้าวหมูกรอบผัดไข่","พิเศษ"],
+["ข้าวหมูกรอบคั่วพริกเกลือ","พิเศษ"],
+["ข้าวหมูกรอบผัดพริกเผา","พิเศษ"],
+["ข้าวกุ้งคั่วพริกเกลือ","พิเศษ"],
+["ข้าวกุ้งผัดไข่เค็ม","พิเศษ"],
+["ข้าวปลาหมึกผัดไข่เค็ม","พิเศษ"]
+
+];
+
+
+/* =========================================================
+   WHEEL
+========================================================= */
+
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+
+let rotation = 0;
+let spinning = false;
+let selectedEgg = "none";
+
+const colors = [
+    "#ff6b6b",
+    "#ffd166",
+    "#06d6a0",
+    "#118ab2",
+    "#c77dff",
+    "#ff9f1c",
+    "#ef476f",
+    "#8ac926",
+    "#1982c4",
+    "#ffca3a",
+    "#6a4c93",
+    "#00b4d8"
+];
+
+function drawWheel() {
+
+    const size = canvas.width;
+    const center = size / 2;
+    const radius = size / 2;
+
+    ctx.clearRect(0,0,size,size);
+
+    const slice = (Math.PI * 2) / menus.length;
+
+    menus.forEach((menu, index) => {
+
+        const start = index * slice;
+        const end = start + slice;
+
+        ctx.beginPath();
+        ctx.moveTo(center, center);
+        ctx.arc(center, center, radius, start, end);
+        ctx.closePath();
+
+        ctx.fillStyle = colors[index % colors.length];
+        ctx.fill();
+
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+    });
+
+    /*
+       วงล้อมีเมนูจำนวนมาก
+       จึงไม่ใส่ชื่อทุกช่องเพื่อให้อ่านง่าย
+    */
+
+}
+
+drawWheel();
+
+
+/* =========================================================
+   SPIN
+========================================================= */
+
+const spinBtn = document.getElementById("spinBtn");
+const result = document.getElementById("result");
+const category = document.getElementById("category");
+
+spinBtn.addEventListener("click", spinWheel);
+
+function spinWheel() {
+
+    if(spinning) return;
+
+    spinning = true;
+    spinBtn.disabled = true;
+
+    const selectedIndex =
+        Math.floor(Math.random() * menus.length);
+
+    const extraRounds =
+        5 + Math.floor(Math.random() * 4);
+
+    const slice =
+        360 / menus.length;
+
+    /*
+       หมุนให้ช่องที่สุ่มมาตรงกับ pointer ด้านบน
+    */
+
+    const target =
+        360 - (selectedIndex * slice + slice / 2);
+
+    rotation += extraRounds * 360 + target;
+
+    canvas.style.transform =
+        `rotate(${rotation}deg)`;
+
+    setTimeout(() => {
+
+        let menuName = menus[selectedIndex][0];
+        let menuCategory = menus[selectedIndex][1];
+
+        if(selectedEgg === "ดาว") {
+            menuName += " + ไข่ดาว";
+        }
+
+        if(selectedEgg === "เจียว") {
+            menuName += " + ไข่เจียว";
+        }
+
+        result.textContent = menuName;
+
+        category.textContent =
+            "หมวด: " + menuCategory +
+            " • พร้อมลุยแล้ว 🍱";
+
+        spinBtn.disabled = false;
+        spinning = false;
+
+        /*
+           สั่นมือถือเล็กน้อยถ้ารองรับ
+        */
+        if(navigator.vibrate) {
+            navigator.vibrate([100,50,100]);
+        }
+
+    },5000);
+
+}
+
+
+/* =========================================================
+   EGG OPTIONS
+========================================================= */
+
+document.querySelectorAll(".option-btn")
+.forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        document
+            .querySelectorAll(".option-btn")
+            .forEach(btn =>
+                btn.classList.remove("active")
+            );
+
+        button.classList.add("active");
+
+        selectedEgg =
+            button.dataset.egg;
+
+    });
+
+});
+
+
+/* =========================================================
+   MENU LIST
+========================================================= */
+
+const menuGrid =
+    document.getElementById("menuGrid");
+
+const categories =
+    document.getElementById("categories");
+
+const search =
+    document.getElementById("search");
+
+let currentCategory = "ทั้งหมด";
+
+
+function createCategories() {
+
+    const categoryNames = [
+        "ทั้งหมด",
+        ...new Set(menus.map(item => item[1]))
+    ];
+
+    categories.innerHTML = "";
+
+    categoryNames.forEach(name => {
+
+        const button =
+            document.createElement("button");
+
+        button.className =
+            "cat-btn" +
+            (name === "ทั้งหมด" ? " active" : "");
+
+        button.textContent = name;
+
+        button.addEventListener("click", () => {
+
+            currentCategory = name;
+
+            document
+                .querySelectorAll(".cat-btn")
+                .forEach(btn =>
+                    btn.classList.remove("active")
+                );
+
+            button.classList.add("active");
+
+            renderMenus();
+
+        });
+
+        categories.appendChild(button);
+
+    });
+
+}
+
+
+function renderMenus() {
+
+    const keyword =
+        search.value.toLowerCase();
+
+    menuGrid.innerHTML = "";
+
+    const filtered =
+        menus.filter(menu => {
+
+            const matchCategory =
+                currentCategory === "ทั้งหมด" ||
+                menu[1] === currentCategory;
+
+            const matchSearch =
+                menu[0]
+                    .toLowerCase()
+                    .includes(keyword);
+
+            return matchCategory && matchSearch;
+
+        });
+
+    filtered.forEach(menu => {
+
+        const card =
+            document.createElement("div");
+
+        card.className = "menu-item";
+
+        card.innerHTML = `
+            <div class="menu-icon">🍱</div>
+            <div class="menu-name">${menu[0]}</div>
+            <div class="menu-category">${menu[1]}</div>
+        `;
+
+        /*
+           กดเมนูในรายการแล้วสุ่มเมนูนั้นทันที
+        */
+
+        card.addEventListener("click", () => {
+
+            result.textContent = menu[0];
+
+            category.textContent =
+                "หมวด: " + menu[1] +
+                " • เลือกจากรายการ";
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+
+        });
+
+        menuGrid.appendChild(card);
+
+    });
+
+}
+
+
+search.addEventListener("input", renderMenus);
+
+createCategories();
+renderMenus();
+
+
+</script>
+
+</body>
+</html>
